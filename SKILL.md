@@ -151,9 +151,31 @@ Keep it proportionate: a small edit can use a few ledger rows, not a second know
   instruction narrowly; report an out-of-scope generator instead of expanding work.
   Re-running unchanged input must not create new edits, snapshots or reports.
 
-Report changed and untouched scope, resolved and unresolved conflicts, archive and
-current entry points, checks and actual results, and the recovery route. Preserve
-failed/skipped checks. Follow the project's retry limit; otherwise allow an initial
-verification and at most two evidence-driven repair/retests. Stop when the requested
-scope is complete. State `IMPLEMENTED NOT VERIFIED` if required consumer checks
-remain unperformed; a smaller document is not sufficient to claim success.
+## Final chat report
+
+End each cleanup with a short report in the user's language, even when no files
+changed or a check failed. Put it in the final chat reply. Save a separate report
+only on request. Use the following four items, usually one or two lines each:
+
+- **Outcome.** State what was accomplished or remains incomplete. Count distinct
+  working documents edited and created across the task, including follow-up
+  batches. Keep generated archive files out of these counts. Identify the scope
+  reviewed and any material exclusions.
+- **Size.** Name the active documents measured. Compare their total disk bytes
+  before the first edit and after the final edit. Show the direction, absolute
+  change and percentage of the original total. Include new active documents in
+  the final total. Mention documents that entered or left the reading route.
+  Exclude archives from both totals. If the baseline is zero, omit the percentage.
+  If a total is unavailable, say what could be measured. Report growth honestly.
+- **What changed for the reader.** Give one or two concrete examples with links
+  to the working sections: a duplicate removed, a disagreement resolved or still
+  open, or an active rule made easier to find. Explain what moved into history.
+- **Checks and recovery.** Give the observed results, including any failed or
+  skipped checks. Link the archive index or receipt and name the recovery method.
+  Mark required reader checks that remain open as IMPLEMENTED NOT VERIFIED.
+
+For a verified unchanged replay, a sentence giving the scope, zero edits, the
+reason and the check supporting NO_CHANGE is enough. For a read-only audit,
+report findings and scope. For a partial run, count only confirmed writes and
+link the recovery record. Skip inapplicable items. Follow the project's retry
+limit or allow an initial verification and at most two evidence-driven retests.

@@ -42,10 +42,27 @@ $doc-retidy Tidy the project log. Keep open work and pending checks in the runbo
 ```
 
 For a cleanup, the skill stages each proposed document and captures the originals
-before applying changes. Its report points to the working documents, unresolved
-questions and the archive. Follow a changed instruction from the usual entry
-point and check that you can still tell who acts, when they may act, and which
-checks remain open.
+before applying changes. The final chat reply summarizes the edits in your
+language. If a repeat cleanup finds nothing left to do, you get a one-line
+summary explaining why the files stayed unchanged.
+
+## Example cleanup report
+
+A cleanup of a sample runbook and handoff might end with this reply:
+
+> **Outcome.** Updated two working documents, `RUNBOOK.md` and `HANDOFF.md`.
+>
+> **Size.** Together they went from 3,000 to 2,100 bytes, a reduction of
+> 900 bytes (30%). Both totals exclude the archive.
+>
+> **What changed for the reader.** The handoff now points to the restart
+> procedure in `RUNBOOK.md#restart`. The guest sign-in check is still marked
+> pending. The timeline of earlier restart attempts moved to the archive.
+>
+> **Checks and recovery.** The handoff link resolves, and a fresh reader found
+> the pending check. Both originals passed hash verification. The archive index
+> is at `docs/archive/runbook-cleanup/INDEX.md`. Use `archive.py restore-copy`
+> to recover the originals in a separate directory.
 
 ## Recovery
 
