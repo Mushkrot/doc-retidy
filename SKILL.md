@@ -1,0 +1,159 @@
+---
+name: doc-retidy
+description: "Audit or tidy project documentation: reconcile duplicates and contradictions, keep current guidance concise, and preserve searchable history. Use for project documentation cleanup or archival, not routine prose edits or Codex cache cleanup."
+---
+
+# Doc Retidy
+
+Reduce avoidable startup reading by moving supported historical material out of
+active project documentation. Keep current guidance coherent, important rules
+accessible, and exact history discoverable. Archive snapshots and correction
+banners alone do not accomplish a requested cleanup; shorter files alone do not
+prove preserved meaning.
+
+## Scope and intent
+
+- An audit or proposal is read-only except for a requested report. A request to
+  tidy or archive authorizes the supported, reversible documentation changes;
+  do not ask again for each routine move. Ask only for an unresolved consequential
+  decision, changed policy, or an action outside the authorized scope.
+- Work with the project's existing names, layout and writing style. Do not create
+  competing status files, rewrite product code, execute historical plans, deploy,
+  publish, change global agent configuration, or install a memory service.
+- Support local UTF-8 Markdown and plain text. Identify excluded formats, nested
+  repositories, generated files and external sources; do not claim they were
+  checked. Inspect their owning source only when needed and in scope.
+- Configuration may be audited as evidence and documented, but tidying does not
+  authorize configuration mutation. Do not remove hooks, MCP connections or runtime
+  settings for cleanliness. A requested configuration change needs its own suitable
+  tooling and verification; the documentation helper never writes configuration.
+- Apply rules at their actual scope. Public skill-packaging conventions do not
+  authorize redacting useful paths in private project documentation. Add no
+  portability, translation or style goal unless required by the current request.
+
+## Inspect with bounded context
+
+Establish the project root and applicable guidance. Inspect Git status, branch
+and remotes when present; preserve unrelated and uncommitted work. Inventory paths,
+sizes, headings and inbound references first, using `rg --files` and targeted
+queries. Read related sections in bounded groups rather than loading all docs.
+
+Trace what actually reaches a new agent: applicable instructions, mandatory
+startup reads, status/handoff files, and their links. File size on disk is not
+model input. Do not reread unchanged material already in context without a gap.
+
+For a repeated request, check the previous receipt with the same declared intent.
+`UNCHANGED` establishes file stability, not task completion. Return `NO_CHANGE`
+only when the original cleanup outcome was verified and no required work remains.
+If a missed fragment or contradiction is found, continue the authorized task with
+another archived batch; do not invent a different intent to permit that correction.
+Do not use a replay to add an unrelated portability or style goal.
+
+Before shortening anything, identify the project's essential current constraints,
+open work, pauses, failed/skipped checks and provenance. Classify **fragments** as
+active rule, current fact, working reference, proposal, historical evidence or
+uncertain. Age, file name, repetition and a completed phase do not establish that
+everything in a section is obsolete.
+
+## Reconcile before relocating
+
+Check duplicates and contradictions both within files and across files addressing
+the same topic. Read [reconciliation.md](references/reconciliation.md) when rules
+overlap, sources disagree or terminology is inconsistent. Preserve conditions,
+exceptions, authority and scope. Implementation can contradict a requirement;
+do not silently rewrite the requirement to match a bug.
+
+Before editing a rule that changes what a reader does, write a question about
+the action and answer it from the original source. Include the responsible person,
+condition, deadline, exception or approval lifetime when it affects the answer.
+For a status claim, distinguish the completed check from any pending check.
+Keep the answer key separate from the reader's task. Group edits that govern
+the same decision. For a cosmetic edit, a decision check is unnecessary.
+
+Choose an existing canonical location where supported. A confirmed duplicate may
+be replaced by a useful pointer. Preserve unique qualifications. Resolve a
+superseded rule only from evidence of replacement, not the newest timestamp.
+Keep an unresolved conflict visible in the relevant working document, retain both
+sources, and ask one concrete question only when a decision is needed. Continue
+independent safe work. Do not invent a winner, including a stricter policy.
+
+For each corrected topic, find its other occurrences throughout the affected
+documents and relevant references, including aliases and later paragraphs. A
+correction banner does not neutralize a contradictory claim elsewhere. Reconcile
+each occurrence or identify its historical scope locally; report unread scope.
+
+## Apply a small, recoverable change
+
+Use existing documents for four roles: compact entry guidance; current state;
+detailed active references; history. Current state describes the project, not a
+standing next assignment for every chat. Keep essential constraints on the
+working route. Move still-valid detail into an active reference, not an archive.
+
+For a tidy request, select supported completed history and superseded steps to
+relocate from the active reading route. Preserve uncertain governing fragments
+where needed, rather than retaining their entire surrounding chronology by
+default. Record each change's reason, original location, history destination and
+where current meaning remains. A short batch ledger is enough. If no relocation
+is justified, explain that finding; do not manufacture edits to meet a size quota.
+
+Before any existing content is replaced, read
+[preservation.md](references/preservation.md). Stage replacements, target purposes
+and watched input hashes, then use `scripts/batch.py` to apply the declared batch.
+It captures every changed original before replacing any document, including small
+README/navigation edits. Declare new documents, reports and historical views as
+`create` operations in that batch too. Do not add direct edits around this step. Equivalent
+project tooling must enforce the same coverage and unchanged-input checks. Git
+history alone is not the archive; if input drift occurs, re-evaluate before writing.
+
+Apply only the documented batch. Preserve historical text and context, with
+clear historical status, topic, source and successor links. Do not execute old
+commands. Keep raw instruction snapshots outside automatic instruction discovery.
+Update affected links, anchors, navigation and the archive's searchable index.
+Include existing navigation changes in the staged batch; the helper generates its
+new archive index and receipt. Check that receipt before accepting the result.
+For repeated work where new documents could affect the conclusion, declare bounded
+scope membership alongside content hashes. Review excluded scope explicitly.
+
+## Verify and finish
+
+For substantial reconciliation, use the compact fragment, decision-boundary,
+link-baseline and reader-check format in [verification.md](references/verification.md).
+Keep it proportionate: a small edit can use a few ledger rows, not a second knowledge base.
+
+- Check the requested cleanup outcome as well as preservation: justified historical
+  bulk must actually leave the active reading route. Measure the affected route
+  before/after and explain retained bulk. Stable files, valid archives and added
+  status labels do not make an incomplete cleanup successful. No fixed percentage
+  or requirement to shorten every document applies.
+- Verify original hashes, every removed fragment's preserved source, and every
+  required current fact/constraint's working destination. Byte preservation does
+  not prove semantic completeness; compare the actual changes and exceptions.
+- Answer each recorded question from the edited working documents. Follow the
+  routes people use to start, resume and hand off the affected operation.
+  Test an allowed exception and its nearest prohibition where applicable.
+  Record the section supporting each answer. If the answer changed, is ambiguous,
+  or requires the archive for an active decision, restore the governing wording
+  to the working route and recheck. Record conflicting claims and unread routes.
+- Check affected references and anchors using the project's existing tooling.
+  Distinguish pre-existing broken links from new ones. Run the documentation build
+  if applicable; do not launch production services to test documentation.
+- Exercise a fresh reader's actual route on a disposable copy or read-only target:
+  current state, applicable restrictions, one procedure and one historical reason.
+  Check that an archived assignment is not resumed and an unresolved conflict is
+  recognized. When independent agents are available, use a bounded fresh-reader
+  pass for substantial instruction rewrites; give only the task and entry point.
+  A self-check alone must not be reported as independent consumer verification.
+- Compare relevant reading before/after when observed. Do not claim lower latency,
+  token use or compaction frequency from file-size changes alone. Separate disk
+  bytes, tool-emitted bytes, observed reader input, model/tokenizer counts and time;
+  record unobserved metrics as unknown, never invent measurements.
+- Inspect the known update/generation route. Fix an in-scope documentation writer
+  instruction narrowly; report an out-of-scope generator instead of expanding work.
+  Re-running unchanged input must not create new edits, snapshots or reports.
+
+Report changed and untouched scope, resolved and unresolved conflicts, archive and
+current entry points, checks and actual results, and the recovery route. Preserve
+failed/skipped checks. Follow the project's retry limit; otherwise allow an initial
+verification and at most two evidence-driven repair/retests. Stop when the requested
+scope is complete. State `IMPLEMENTED NOT VERIFIED` if required consumer checks
+remain unperformed; a smaller document is not sufficient to claim success.

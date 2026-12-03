@@ -1,0 +1,4 @@
+interface:
+  display_name: "Doc Retidy"
+  short_description: "Reconcile project docs and preserve searchable history"
+  default_prompt: "Use $doc-retidy to tidy this project’s documentation, reconcile duplicates and contradictions, and preserve all history."
