@@ -6,6 +6,25 @@ work out of runbooks, and archives the original text of each document it edits.
 It can also remove a checkout once it verifies that nobody uses the path and
 that the contents can be recovered elsewhere.
 
+## Run Doc Retidy
+
+After installing or updating the skill, open a fresh Codex chat in the project
+you want to clean up. Send this as the entire message:
+
+```text
+$doc-retidy
+```
+
+Doc Retidy first inspects the project's documentation and working copies. It
+then carries out cleanup it has verified is recoverable. If a folder contains
+work that exists only on another branch, it explains what each option would
+preserve or change and waits for your decision about that folder. If a new
+file appears before removal and the backup does not include it, Doc Retidy
+keeps the folder and asks what to do with the file.
+
+For a read-only report, send `$doc-retidy audit only`. To clean up documentation
+and leave working copies alone, send `$doc-retidy tidy only the docs`.
+
 ## Install
 
 You need Codex and Python 3.10 or later. The Python tools use the standard library.
@@ -85,8 +104,9 @@ A project-wide audit lists Git worktrees and follows project records to related
 clones and temporary directories. During cleanup, Doc Retidy checks who uses
 each path and tests recovery from a surviving branch, directory or archive.
 A clean Git status alone can hide an ignored file or an unmerged commit.
-For example, a released checkout can be removed while its branch keeps an
-unfinished feature available for development.
+If a released checkout holds an unfinished feature, you can keep working in
+that folder, remove just the folder after verifying recovery from its branch,
+or ask Doc Retidy to test and merge the feature into the primary branch.
 
 Running jobs and submitted tasks protect their working directories. Unsent
 prompts and suggestions are ignored. If ownership or recovery is uncertain,

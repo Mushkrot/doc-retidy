@@ -13,14 +13,29 @@ prove preserved meaning.
 
 ## Scope and intent
 
+- When the user invokes `$doc-retidy` on its own, use the current project and
+  the project-cleanup scope below. Start with the bounded read-only inspection
+  before changing files or asking what to clean. Honor any existing limits
+  such as "audit only" or "leave worktrees alone". If the project itself is
+  unclear, inspect only enough to identify the possible targets and ask which
+  one the user means.
 - An audit or proposal is read-only except for a requested report. A request to
-  tidy the project authorizes reversible documentation changes and removal of
-  confirmed redundant project copies. Respect a narrower request such as
-  editing one runbook or archiving named documents. Do not ask again for
-  each routine move. Ask only for an unresolved consequential
-  decision, changed policy, or an action outside the authorized scope.
-- Work with the project's existing names, layout and writing style. Do not create
-  competing status files, rewrite product code, execute historical plans, deploy,
+  tidy the project includes checking whether it can use fewer working folders.
+  Remove confirmed, released duplicates when the intended scope is clear.
+  A documents-only request or a request to leave working trees alone skips
+  the copy workflow. If the wording permits different outcomes, explain the
+  choice before touching the affected trees and continue the rest of the cleanup.
+- After inspection, carry out verified, reversible cleanup within scope. When
+  everything is clear, finish without a questionnaire. When a decision is
+  needed, ask one or two focused questions based on what you found. Name the
+  affected document or folder, what each option changes, and which you recommend
+  and why. Wait for the answer before the affected action. Silence is not approval.
+  Recheck the evidence at the point of action. If new information changes the
+  consequences of an earlier choice, explain the change and ask again where a
+  decision is needed. Keep unsafe actions on hold and continue independent work.
+- Work with the project's existing names, layout and writing style. Local
+  integration of identified changes follows the user's decision under Working
+  copies. Do not create competing status files, redesign features, execute historical plans, deploy,
   publish, change global agent configuration, or install a memory service.
 - Support local UTF-8 Markdown and plain text. Identify excluded formats, nested
   repositories, generated files and external sources; do not claim they were
@@ -44,12 +59,14 @@ Trace what actually reaches a new agent: applicable instructions, mandatory
 startup reads, status/handoff files, and their links. File size on disk is not
 model input. Do not reread unchanged material already in context without a gap.
 
-On project-wide documentation audits and cleanups, automatically inventory parallel project copies
-using [Working copies](references/working-copies.md). Audit reports findings
-without changing anything. During cleanup, remove each proven, unused and
-recoverable duplicate within scope. Present disputed cases in plain language
-and continue independent work. Ignore unsent composer text and suggestions.
-For a copies-only request, follow that reference without rewriting documents.
+For a project-wide audit or cleanup, follow [Working copies](references/working-copies.md)
+within the requested scope. Check during this run; finishing another task does
+not trigger cleanup. Audit reports findings. During cleanup distinguish removing
+a redundant directory from incorporating a branch into the primary checkout.
+For a released folder with unmerged work, check whether the folder alone can
+be retired while keeping the branch. Include that outcome in the choice if
+verified. Otherwise explain why the folder must stay. Ignore unsent
+composer text and suggestions. A copies-only request leaves documentation alone.
 
 For a repeated request, check the previous receipt with the same declared intent.
 `UNCHANGED` establishes file stability, not task completion. Return `NO_CHANGE`
