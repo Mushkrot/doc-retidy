@@ -117,19 +117,23 @@ authorized cleanup, act without another question on each proven duplicate.
 Immediately before removal recheck the identity, local state, consumer use and
 recovery source. Missing evidence about a consumer or irreplaceable local data
 keeps the path on hold, even if the user chose a desired folder count.
-Coordinate exclusive use through the owning tool or workspace
-if a writer could start during removal. If it changed or safe exclusion is
-unavailable, leave that copy in place and continue.
+Coordinate exclusive use through the owning tool or workspace before removal.
+If the path changes or another writer can still start, leave it in place and
+continue with the other candidates.
 
 Use the owning manager for a managed checkout, preserving its chat recovery
 route. For a plain Git-linked tree use `git worktree remove` on the verified
-exact path without force. A refusal requires reinspection. For an ordinary
-directory with a verified surviving recovery source, remove the exact duplicate.
-Use that existing source for recovery. Creating a permanent holding copy merely
-renames the duplicate. If a project procedure requires temporary staging,
-verify the surviving source, finish disposal of the staged duplicate and check
-that both old paths are gone. If staging is still needed, report the retained
-copy and zero space reclaimed from the move. For caches or build
+exact path without force. A refusal requires reinspection.
+
+For an ordinary directory, use the owning system's removal procedure only if
+it prevents writes anywhere in the tree, including through open handles, and
+prevents replacement of the directory or its parent path. Hold that protection
+from the final identity and recovery check until removal finishes. A matching
+comparison, a quiet process list, user approval or a rename into staging leaves
+the same opportunity for a later write. Without enforceable protection, keep
+the directory, explain who or what could still write to it, and continue.
+This applies to staged copies too. Count reclaimed space only after removal.
+For caches or build
 outputs verify their provenance, reproducibility and disuse before cleanup.
 Retain branches, tags, stashes and distinct repositories by default. A decision
 to merge code, discard history, delete live data or publish a branch needs its

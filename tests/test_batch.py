@@ -41,6 +41,17 @@ class BatchTests(unittest.TestCase):
     def apply(self):
         return batch.apply(self.root, self.proposal, "archives/batch")
 
+    def test_protected_document_names_and_exact_config_watch(self):
+        for name in (".Git/notes.md", "nested/.CODEX/notes.md", ".aGeNtS/notes.md"):
+            with self.subTest(name=name), self.assertRaises(batch.archive.ArchiveError):
+                batch.document(self.root, name)
+        config = self.root / ".codex/config.toml"
+        config.parent.mkdir()
+        config.write_text("# Sample configuration\n")
+        self.proposal["inputs"][".codex/config.toml"] = batch.archive.digest(config.read_bytes())
+        self.assertEqual(self.apply()["status"], "APPLIED")
+        self.assertEqual(config.read_text(), "# Sample configuration\n")
+
     def snapshot(self):
         return {str(p.relative_to(self.root)): (p.read_bytes(), p.stat().st_mode & 0o777)
                 for p in self.root.rglob('*') if p.is_file()}

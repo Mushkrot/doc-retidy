@@ -36,6 +36,11 @@ cd doc-retidy
 python3 scripts/install.py
 ```
 
+To install a reviewed revision, run `git switch --detach COMMIT` before the
+installer. Replace `COMMIT` with the full commit ID you reviewed. To update
+a pinned checkout, run `git fetch origin`, select the next reviewed commit
+the same way, and install from that checkout.
+
 You can also download and extract the ZIP from GitHub, then run the installer from
 the extracted directory. It installs the skill into
 `$CODEX_HOME/skills/doc-retidy`, defaulting to `~/.codex/skills/doc-retidy`.
@@ -44,7 +49,7 @@ checks the copied files and stops if the destination already exists.
 
 ## Update an existing installation
 
-From the source checkout, run `git pull --ff-only`. If you installed from a ZIP,
+If you follow the main branch, run `git pull --ff-only` from the source checkout. If you installed from a ZIP,
 extract the latest ZIP into a new directory and run the commands below from
 there. If your skills directory links directly to the source checkout, pulling
 the changes and starting a fresh Codex chat is enough.
@@ -103,7 +108,9 @@ $doc-retidy Clean up the confirmed duplicates. Explain the options for any copy 
 A project-wide audit lists Git worktrees and follows project records to related
 clones and temporary directories. During cleanup, Doc Retidy checks who uses
 each path and tests recovery from a surviving branch, directory or archive.
-A clean Git status alone can hide an ignored file or an unmerged commit.
+An ordinary folder stays in place if another process can still write to it or
+replace its path during removal. A clean Git status alone can hide an ignored
+file or an unmerged commit.
 If a released checkout holds an unfinished feature, you can keep working in
 that folder, remove just the folder after verifying recovery from its branch,
 or ask Doc Retidy to test and merge the feature into the primary branch.

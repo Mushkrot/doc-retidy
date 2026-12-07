@@ -22,6 +22,8 @@ prove preserved meaning.
 - An audit or proposal is read-only except for a requested report. A request to
   tidy the project includes checking whether it can use fewer working folders.
   Remove confirmed, released duplicates when the intended scope is clear.
+  Keep an ordinary directory unless its owner can prevent writes and path
+  replacement from the final recovery check through removal.
   A documents-only request or a request to leave working trees alone skips
   the copy workflow. If the wording permits different outcomes, explain the
   choice before touching the affected trees and continue the rest of the cleanup.

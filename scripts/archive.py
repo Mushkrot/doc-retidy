@@ -4,11 +4,13 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path, PurePosixPath
 import shutil
 import stat
 import sys
 import tempfile
+import unicodedata
 from datetime import datetime, timezone
 
 
@@ -29,7 +31,7 @@ def relative(value):
     if (not value or "\\" in value or ":" in value or path.is_absolute() or
             any(ord(c) < 32 for c in value) or
             any(p in {"", ".", ".."} for p in value.split("/")) or
-            any(p in RESERVED for p in path.parts)):
+            any(unicodedata.normalize("NFKC", p).casefold() in RESERVED for p in path.parts)):
         raise ArchiveError(f"Unsafe project-relative path: {value!r}")
     return path
 
@@ -38,9 +40,22 @@ def scoped(root, value):
     rel = relative(value)
     path = root
     for part in rel.parts:
+        parent = path
         path = path / part
-        if path.is_symlink():
+        try:
+            entry = path.lstat()
+        except FileNotFoundError:
+            continue
+        if stat.S_ISLNK(entry.st_mode):
             raise ArchiveError(f"Symlinks are not supported: {value}")
+        # The mounted filesystem may recognize aliases that Unicode folding misses.
+        for name in RESERVED:
+            try:
+                protected = (parent / name).lstat()
+            except FileNotFoundError:
+                continue
+            if os.path.samestat(entry, protected):
+                raise ArchiveError(f"Path refers to protected project metadata: {value!r}")
     if not path.resolve().is_relative_to(root):
         raise ArchiveError(f"Path escapes project: {value}")
     return path
@@ -195,11 +210,10 @@ def restore_copy(root, archive, output):
     destination = Path(output).absolute()
     if destination.is_symlink() or destination.exists():
         raise ArchiveError("Recovery output must be a new directory")
-    # Resolve the parent only after checking for symlink components.
-    for parent in (destination.parent, *destination.parents):
-        if parent.is_symlink():
-            raise ArchiveError("Recovery output must not traverse symlinks")
-    if destination.resolve().is_relative_to(folder):
+    # An external recovery directory is supported, with the same metadata guard.
+    base = root if destination.is_relative_to(root) else Path(destination.anchor)
+    destination = scoped(base, destination.relative_to(base).as_posix())
+    if any(parent.samefile(folder) for parent in destination.parents if parent.exists()):
         raise ArchiveError("Recovery output cannot be inside the archive")
 
     def write(target):

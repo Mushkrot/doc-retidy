@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -88,6 +89,31 @@ class ArchiveTests(unittest.TestCase):
         (self.root / "link.md").symlink_to(self.root / "AGENTS.md")
         with self.assertRaises(archive.ArchiveError):
             self.capture(["link.md"])
+
+    def test_protected_components_in_archive_destinations(self):
+        for name in (".Git", ".CODEX", ".aGeNtS", "．git"):
+            with self.subTest(name=name), self.assertRaises(archive.ArchiveError):
+                archive.capture(self.root, f"docs/{name}", ["AGENTS.md"])
+        self.assertEqual([p.name for p in (self.root / "docs").iterdir()], ["Notes [old].md"])
+
+    def test_filesystem_identity_of_protected_entry(self):
+        protected = self.root / "docs/.git"
+        protected.touch()
+        os.link(protected, self.root / "docs/alias.txt")
+        with self.assertRaisesRegex(archive.ArchiveError, "protected"):
+            archive.scoped(self.root, "docs/alias.txt")
+        self.assertEqual(archive.scoped(self.root, "docs/Git notes.md"), self.root / "docs/Git notes.md")
+
+    def test_restore_protects_destinations_inside_and_outside_project(self):
+        self.capture()
+        with tempfile.TemporaryDirectory() as other:
+            external = Path(other).resolve()
+            for parent in (self.root, external):
+                with self.subTest(parent=parent), self.assertRaises(archive.ArchiveError):
+                    archive.restore_copy(self.root, "archives/batch", parent / ".AgEnTs")
+                self.assertFalse((parent / ".AgEnTs").exists())
+            archive.restore_copy(self.root, "archives/batch", external / "Recovery")
+            self.assertEqual((external / "Recovery/AGENTS.md").read_bytes(), self.original)
 
     def test_rejects_symlink_archive_parent(self):
         (self.root / "linked").symlink_to(self.root / "archives", target_is_directory=True)

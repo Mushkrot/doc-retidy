@@ -40,7 +40,9 @@ requires `expected_absent: true`, an explicit integer mode (`420` is octal `0644
 and no input entry for that path. Create uses exclusive publication; it cannot
 overwrite a file, directory or symlink. Parent directories must already exist.
 Only `.md`, `.markdown` and `.txt` targets are writable. Traversal, symlinks and
-`.git`, `.codex` or `.agents` targets remain forbidden, including for undo.
+`.git`, `.codex` or `.agents` components are forbidden, including alternate
+capitalization and filesystem aliases. The check also applies to archive and
+recovery destinations and to undo.
 
 Watch relevant in-scope documents and source dependencies. Exactly
 `.codex/config.toml` and `.codex/hooks.json` are allowed as explicit **read-only**
