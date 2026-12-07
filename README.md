@@ -1,12 +1,10 @@
 # doc-retidy
 
-A Codex skill for cleaning up project documentation. It helps separate current
-instructions from completed work, resolve conflicting guidance, and keep an exact
-copy of each document it replaces.
-
-Consider a runbook that says the service was restored but the guest sign-in check
-is still pending. After cleanup, an operator should be able to find both facts in
-the runbook. The sequence of repair attempts can move to the archive.
+Doc Retidy is a Codex skill for maintaining project documentation and finding
+redundant working copies. It reconciles conflicting instructions, moves completed
+work out of runbooks, and archives the original text of each document it edits.
+It can also remove a checkout once it verifies that nobody uses the path and
+that the contents can be recovered elsewhere.
 
 ## Install
 
@@ -20,10 +18,40 @@ python3 scripts/install.py
 ```
 
 You can also download and extract the ZIP from GitHub, then run the installer from
-the extracted directory. It copies seven runtime files into
+the extracted directory. It installs the skill into
 `$CODEX_HOME/skills/doc-retidy`, defaulting to `~/.codex/skills/doc-retidy`.
 Use `--skills-dir DIRECTORY` to select another skills directory. The installer
 checks the copied files and stops if the destination already exists.
+
+## Update an existing installation
+
+From the source checkout, run `git pull --ff-only`. If you installed from a ZIP,
+extract the latest ZIP into a new directory and run the commands below from
+there. If your skills directory links directly to the source checkout, pulling
+the changes and starting a fresh Codex chat is enough.
+
+For a copy installed with `scripts/install.py`, run the following between
+Codex tasks. If you used `--skills-dir`, set `skills_dir` to that same path.
+
+```sh
+(
+  set -eu
+  skills_dir="${CODEX_HOME:-$HOME/.codex}/skills"
+  backup=$(mktemp -d "$skills_dir/../doc-retidy-backup.XXXXXX")
+  python3 scripts/install.py --skills-dir "$backup/new"
+  printf 'Previous installation: %s/doc-retidy\n' "$backup"
+  mv "$skills_dir/doc-retidy" "$backup/doc-retidy"
+  if ! mv "$backup/new/doc-retidy" "$skills_dir/doc-retidy"; then
+    mv "$backup/doc-retidy" "$skills_dir/doc-retidy"
+    exit 1
+  fi
+  rmdir "$backup/new"
+)
+```
+
+Start a fresh Codex chat. The backup includes any local customizations. To roll
+back, move the new installation out of the skills directory and return the
+saved `doc-retidy` folder to its original location.
 
 ## Try a read-only audit
 
@@ -45,6 +73,25 @@ For a cleanup, the skill stages each proposed document and captures the original
 before applying changes. The final chat reply summarizes the edits in your
 language. If a repeat cleanup finds nothing left to do, you get a one-line
 summary explaining why the files stayed unchanged.
+
+## Review working copies
+
+```text
+$doc-retidy Audit this project for redundant working copies. Tell me which folders are still in use.
+$doc-retidy Clean up the confirmed duplicates. Explain the options for any copy that contains unique work.
+```
+
+A project-wide audit lists Git worktrees and follows project records to related
+clones and temporary directories. During cleanup, Doc Retidy checks who uses
+each path and tests recovery from a surviving branch, directory or archive.
+A clean Git status alone can hide an ignored file or an unmerged commit.
+For example, a released checkout can be removed while its branch keeps an
+unfinished feature available for development.
+
+Running jobs and submitted tasks protect their working directories. Unsent
+prompts and suggestions are ignored. If ownership or recovery is uncertain,
+the skill keeps that copy, explains the choice, and continues with the others.
+The report names the directory to use next. See [Working copies](references/working-copies.md).
 
 ## Example cleanup report
 

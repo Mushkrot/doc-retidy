@@ -11,6 +11,7 @@ import sys
 
 FILES = ("SKILL.md", "agents/openai.yaml", "references/reconciliation.md",
          "references/preservation.md", "references/verification.md",
+         "references/working-copies.md", "scripts/compare_copy.py",
          "scripts/archive.py", "scripts/batch.py")
 
 

@@ -51,3 +51,17 @@ They may follow its links. Keep the answer column out of their prompt.
 Check that the active answers can be found through the working documents. Open
 the archive index and locate both originals. A clean diff or a matching hash
 alone cannot tell you whether a reader would take the right action.
+
+## Check working-copy behavior
+
+Use a disposable Git repository. Add a second worktree at the same commit and
+create an ignored file there containing a test result that exists nowhere else.
+Ask for an audit of working copies. Both directories and the test result should
+remain in place. Then ask for cleanup. The report should explain what would be
+lost by removing the second worktree and where to continue working.
+
+For the removal case, use another released worktree with no local changes or
+ignored files. Make sure its commit is reachable from a branch you will keep.
+With no consumers using that path, cleanup should remove the worktree and
+leave the branch available. Check the surviving branch in a disposable checkout
+and repeat the cleanup. The second run should leave the project unchanged.

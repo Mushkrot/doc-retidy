@@ -165,7 +165,8 @@ class InstallationTests(unittest.TestCase):
             self.assertEqual(first.returncode, 0, first.stderr)
             installed = Path(temp) / "doc-retidy"
             for relative in ("SKILL.md", "agents/openai.yaml", "scripts/archive.py",
-                             "references/reconciliation.md", "references/preservation.md", "scripts/batch.py"):
+                             "references/reconciliation.md", "references/preservation.md", "scripts/batch.py",
+                             "references/working-copies.md", "scripts/compare_copy.py"):
                 self.assertEqual((source / relative).read_bytes(), (installed / relative).read_bytes())
             (installed / "SKILL.md").write_text("user customization")
             second = subprocess.run(cmd, capture_output=True, text=True)

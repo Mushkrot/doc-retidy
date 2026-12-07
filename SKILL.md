@@ -1,6 +1,6 @@
 ---
 name: doc-retidy
-description: "Audit or tidy project documentation: reconcile duplicates and contradictions, keep current guidance concise, and preserve searchable history. Use for project documentation cleanup or archival, not routine prose edits or Codex cache cleanup."
+description: "Audit or tidy project documentation, reconcile conflicting guidance, preserve searchable history, and find redundant project working copies. On cleanup, remove confirmed recoverable duplicates and explain uncertain cases."
 ---
 
 # Doc Retidy
@@ -14,8 +14,10 @@ prove preserved meaning.
 ## Scope and intent
 
 - An audit or proposal is read-only except for a requested report. A request to
-  tidy or archive authorizes the supported, reversible documentation changes;
-  do not ask again for each routine move. Ask only for an unresolved consequential
+  tidy the project authorizes reversible documentation changes and removal of
+  confirmed redundant project copies. Respect a narrower request such as
+  editing one runbook or archiving named documents. Do not ask again for
+  each routine move. Ask only for an unresolved consequential
   decision, changed policy, or an action outside the authorized scope.
 - Work with the project's existing names, layout and writing style. Do not create
   competing status files, rewrite product code, execute historical plans, deploy,
@@ -42,9 +44,18 @@ Trace what actually reaches a new agent: applicable instructions, mandatory
 startup reads, status/handoff files, and their links. File size on disk is not
 model input. Do not reread unchanged material already in context without a gap.
 
+On project-wide documentation audits and cleanups, automatically inventory parallel project copies
+using [Working copies](references/working-copies.md). Audit reports findings
+without changing anything. During cleanup, remove each proven, unused and
+recoverable duplicate within scope. Present disputed cases in plain language
+and continue independent work. Ignore unsent composer text and suggestions.
+For a copies-only request, follow that reference without rewriting documents.
+
 For a repeated request, check the previous receipt with the same declared intent.
 `UNCHANGED` establishes file stability, not task completion. Return `NO_CHANGE`
 only when the original cleanup outcome was verified and no required work remains.
+A document receipt does not cover working copies. Refresh their inventory when
+they are in scope, even when the documents are unchanged.
 If a missed fragment or contradiction is found, continue the authorized task with
 another archived batch; do not invent a different intent to permit that correction.
 Do not use a replay to add an unrelated portability or style goal.
@@ -173,6 +184,10 @@ only on request. Use the following four items, usually one or two lines each:
 - **Checks and recovery.** Give the observed results, including any failed or
   skipped checks. Link the archive index or receipt and name the recovery method.
   Mark required reader checks that remain open as IMPLEMENTED NOT VERIFIED.
+
+When copies are in scope, also name where to continue work, which copies were
+removed or retained and why, the recovery route and any decision needed.
+Keep checkout sizes separate from document sizes.
 
 For a verified unchanged replay, a sentence giving the scope, zero edits, the
 reason and the check supporting NO_CHANGE is enough. For a read-only audit,
