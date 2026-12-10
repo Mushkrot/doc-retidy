@@ -250,6 +250,8 @@ def apply(root, proposal, destination):
         # Preflight every payload in its actual parent before capture or live replacement.
         for item in prepared:
             path = document(root, item['path'])
+            if item['op'] == 'replace':
+                item['before_identity'] = identity(path)
             staged[item['path']] = stage_text(path, item.pop('data'), item['after']['mode'])
             item['identity'] = identity(staged[item['path']])
         names = [i['path'] for i in prepared if i['op'] == 'replace']
@@ -279,7 +281,8 @@ def apply(root, proposal, destination):
             for item in prepared:
                 name = item['path']
                 path = document(root, name)
-                if state(root, name) != item['before']:
+                if (state(root, name) != item['before'] or
+                        ('before_identity' in item and identity(path) != item['before_identity'])):
                     raise archive.ArchiveError(f"Target changed before writing: {name}")
                 if item['op'] == 'create':
                     # Hard-link publication is atomic and refuses any existing destination.
@@ -398,8 +401,62 @@ def recovery_plan(root, destination):
     return folder, entries, operations
 
 
-def undo(root, destination, execute=False):
+def undo_identities(folder):
+    path = archive.scoped(folder, 'undo-identities.json')
+    if not path.exists():
+        return {}
+    journal = json.loads(archive.read_regular(path)[0])
+    if journal.get('version') != 1 or not isinstance(journal.get('restored'), dict):
+        raise archive.ArchiveError('Invalid undo identity record')
+    return journal['restored']
+
+
+def undo(root, destination, execute=False, previous=None):
     folder, entries, operations = recovery_plan(root, destination)
+    sources = {name: (folder, entry) for name, entry in entries.items()}
+    journals = {folder: undo_identities(folder)}
+    owners = {item['path']: folder for item in operations}
+    if previous is not None:
+        older, older_entries, earlier = recovery_plan(root, previous)
+        if older.samefile(folder):
+            raise archive.ArchiveError('Choose two distinct batches')
+        for batch_dir in (older, folder):
+            if (not archive.scoped(batch_dir, 'receipt.json').is_file() or
+                    archive.scoped(batch_dir, 'incomplete.json').exists()):
+                raise archive.ArchiveError('Two-step undo requires two completed batches')
+        restored = journals[folder]
+        journals[older] = undo_identities(older)
+        latest = {item['path']: item for item in operations}
+        for item in earlier:
+            name = item['path']
+            owners[name] = older
+            newer = latest.get(name)
+            if newer is None:
+                latest[name] = item
+                continue
+            if (not item.get('identity') or newer.get('before_identity') != item['identity']
+                    or newer['before'] != item['after']):
+                raise archive.ArchiveError(f'Cannot verify the handoff between batches: {name}')
+            # A prior one-step undo may have restored this intermediate version.
+            if (name in restored and state(root, name) == newer['before']
+                    and identity(document(root, name)) == restored[name]):
+                latest[name] = dict(item, identity=restored[name])
+            else:
+                latest[name] = dict(item, after=newer['after'], identity=newer['identity'])
+        operations = list(latest.values())
+        sources.update({name: (older, entry) for name, entry in older_entries.items()})
+        existing = set()
+        for item in operations:
+            path = document(root, item['path'])
+            if any(parent.samefile(batch_dir) for parent in path.parents if parent.exists()
+                   for batch_dir in (older, folder)):
+                raise archive.ArchiveError('Undo would modify a recovery archive')
+            if path.exists():
+                info = path.lstat()
+                key = (info.st_dev, info.st_ino)
+                if key in existing:
+                    raise archive.ArchiveError('Two recovery targets refer to the same file')
+                existing.add(key)
     pending = []
     for item in operations:
         current = state(root, item['path'])
@@ -414,14 +471,15 @@ def undo(root, destination, execute=False):
         return {'status': 'UNDO_READY', 'restore': [i['path'] for i in pending if i['op'] == 'replace'],
                 'remove': [i['path'] for i in pending if i['op'] == 'create']}
     staged, changed = {}, []
+    track_restoration = {item['path'] for item in pending if 'before_identity' in item}
     try:
         for item in pending:
             path = document(root, item['path'])
             if not path.parent.is_dir() or not os.access(path.parent, os.W_OK | os.X_OK):
                 raise archive.ArchiveError(f"Recovery parent is not writable: {path.parent.name}")
             if item['op'] == 'replace':
-                entry = entries[item['path']]
-                data = archive.read_regular(archive.scoped(folder, entry['object']))[0]
+                source, entry = sources[item['path']]
+                data = archive.read_regular(archive.scoped(source, entry['object']))[0]
                 if archive.digest(data) != entry['sha256']:
                     raise archive.ArchiveError('Original changed during recovery')
                 staged[item['path']] = stage_text(document(root, item['path']), data, entry['mode'])
@@ -432,6 +490,13 @@ def undo(root, destination, execute=False):
                 raise archive.ArchiveError(f'Recovery blocked by drift: {name}')
         for item in pending:
             guarded(item)
+        # Journal only the identities that a later undo needs, before publication.
+        for batch_dir, prior in journals.items():
+            records = {name: identity(staged[name]) for name in staged
+                       if name in track_restoration and owners[name] == batch_dir}
+            if records:
+                atomic_json(archive.scoped(batch_dir, 'undo-identities.json'),
+                            {'version': 1, 'restored': {**prior, **records}})
         for item in pending:
             guarded(item)
             name = item['path']
@@ -454,12 +519,15 @@ def main():
     parser.add_argument('--root', required=True)
     parser.add_argument('--proposal')
     parser.add_argument('--archive')
+    parser.add_argument('--previous', help='Also undo this preceding completed batch')
     parser.add_argument('--receipt')
     parser.add_argument('--intent')
     parser.add_argument('--scope', help='JSON membership scope file; inventory prints it with paths')
     parser.add_argument('--execute', action='store_true', help='Apply undo; default is a read-only preview')
     args = parser.parse_args()
     try:
+        if args.previous and args.command != 'undo':
+            raise archive.ArchiveError('--previous applies only to undo')
         root = Path(args.root).resolve(strict=True)
         if not root.is_dir():
             raise archive.ArchiveError('Project root must be a directory')
@@ -474,7 +542,7 @@ def main():
         elif args.command == 'undo':
             if not args.archive:
                 raise archive.ArchiveError('undo requires --archive')
-            result = undo(root, args.archive, args.execute)
+            result = undo(root, args.archive, args.execute, args.previous)
         else:
             if not args.scope:
                 raise archive.ArchiveError('inventory requires --scope')

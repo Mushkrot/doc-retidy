@@ -88,6 +88,55 @@ class BatchTests(unittest.TestCase):
             batch.undo(self.root, "archives/batch", execute=True)
         self.assertEqual(self.snapshot(), before)
 
+    def apply_second(self, name='docs/AUDIT.md'):
+        batch.apply(self.root, {
+            'intent': 'Narrow the reading rule',
+            'inputs': {name: batch.fingerprint(self.root, name)['sha256']},
+            'targets': {name: 'Read deployment docs only for a release'},
+            'changes': [{'path': name, 'reason': 'Approved trigger change', 'text': 'Release only.'}],
+        }, 'archives/newer')
+
+    def test_two_step_undo_overlapping_create_and_replace(self):
+        history = self.add_history_document()
+        self.apply()
+        self.apply_second('docs/history.md')
+        before = self.snapshot()
+        args = {'previous': 'archives/batch'}
+        preview = batch.undo(self.root, 'archives/newer', **args)
+        self.assertEqual(preview['remove'], ['docs/history.md'])
+        self.assertEqual(self.snapshot(), before)
+        batch.undo(self.root, 'archives/newer', execute=True, **args)
+        self.assertFalse(history.exists())
+        self.assertEqual((self.root/'docs/AUDIT.md').read_bytes(), self.original['docs/AUDIT.md'])
+
+    def test_two_separate_requests_restore_same_document(self):
+        self.apply()
+        self.apply_second()
+        batch.undo(self.root, 'archives/newer', execute=True)
+        batch.undo(self.root, 'archives/newer', execute=True, previous='archives/batch')
+        self.assertEqual((self.root/'docs/AUDIT.md').read_bytes(), self.original['docs/AUDIT.md'])
+
+    def test_earlier_drift_blocks_both_steps_before_live_edit(self):
+        self.apply()
+        self.apply_second('README.md')
+        (self.root/'docs/AUDIT.md').write_text('Later user work')
+        before = self.snapshot()
+        with self.assertRaises(batch.archive.ArchiveError):
+            batch.undo(self.root, 'archives/newer', execute=True, previous='archives/batch')
+        self.assertEqual(self.snapshot(), before)
+
+    def test_recreated_intermediate_blocks_combined_recovery(self):
+        self.apply()
+        path = self.root/'docs/AUDIT.md'
+        sibling = path.with_suffix('.new')
+        sibling.write_bytes(path.read_bytes())
+        sibling.replace(path)
+        self.apply_second()
+        before = self.snapshot()
+        with self.assertRaises(batch.archive.ArchiveError):
+            batch.undo(self.root, 'archives/newer', execute=True, previous='archives/batch')
+        self.assertEqual(self.snapshot(), before)
+
     def test_every_changed_file_is_archived_including_navigation(self):
         self.proposal["targets"]["README.md"] = "Repair navigation affected by this batch"
         self.proposal["changes"].append({"path": "README.md", "reason": "Fix affected pointer",

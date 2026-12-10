@@ -85,3 +85,28 @@ actors, exceptions, scope, required approvals, negative requirements, pause stat
 and failed or outstanding verification. Record evidence for the judgment, not a
 made-up confidence percentage. A mechanically matching hash says nothing about
 which rule should govern.
+
+## Reviewing agent instructions
+
+Use the actual instruction, its authority and a task where it changes what the
+agent reads or does. Distinguish an observed extra action from a predicted one.
+Preserve owner requirements, approval boundaries and acceptance criteria.
+Model age, file length and words such as “always” are insufficient evidence.
+A repeat check immediately before a write can catch new work.
+
+When there is a concrete candidate, explain the current behavior, the narrower
+alternative, what could be missed and why you favor one option. Ask whether to
+keep it, compare the alternatives, or apply the specified change. An audit can
+end with that choice. Ask again only if new evidence changes the decision.
+A comparison is read-only for the live project. Report the outcome and obtain
+the owner’s decision before applying it there. Compare on disposable copies with the same task, model, tools and permissions.
+Include a case where the rule matters and one where it adds work. A claim about
+another model needs evidence from that model. Use observations for any cost claim.
+A recurring error with an objective pass condition can warrant suggesting an
+existing test or a focused regression test. Implementing product tests or changing
+model selection, permissions, hooks or runtime settings requires separate scope.
+
+Group an approved instruction change and its necessary references into one
+recoverable batch, separate from unrelated housekeeping. Record its purpose in
+the existing receipt and name the batch in the final reply. An inspection,
+declined option or unchanged result creates no batch.

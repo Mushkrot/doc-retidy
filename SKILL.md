@@ -1,6 +1,6 @@
 ---
 name: doc-retidy
-description: "Audit or tidy project documentation, reconcile conflicting guidance, preserve searchable history, and find redundant project working copies. On cleanup, remove confirmed recoverable duplicates and explain uncertain cases."
+description: "Audit or tidy project documentation, reconcile conflicting guidance, preserve searchable history, review agent instructions, undo documentation changes, and find redundant project working copies. On cleanup, remove confirmed recoverable duplicates and explain uncertain cases."
 ---
 
 # Doc Retidy
@@ -19,6 +19,9 @@ prove preserved meaning.
   such as "audit only" or "leave worktrees alone". If the project itself is
   unclear, inspect only enough to identify the possible targets and ask which
   one the user means.
+- A request to go back one or two steps selects document recovery. Use the
+  existing project receipts and [guarded undo](references/preservation.md#guarded-undo-and-legacy-recovery).
+  Skip ordinary cleanup during recovery.
 - An audit or proposal is read-only except for a requested report. A request to
   tidy the project includes checking whether it can use fewer working folders.
   Remove confirmed, released duplicates when the intended scope is clear.
@@ -92,6 +95,11 @@ the same topic. Read [reconciliation.md](references/reconciliation.md) when rule
 overlap, sources disagree or terminology is inconsistent. Preserve conditions,
 exceptions, authority and scope. Implementation can contradict a requirement;
 do not silently rewrite the requirement to match a bug.
+
+When project agent instructions already in scope require a repeated check or
+unconditional read, ask what failure it catches. For a concrete opportunity,
+follow [reviewing agent instructions](references/reconciliation.md#reviewing-agent-instructions).
+Changing a trigger or dropping a check changes behavior and needs the owner's choice.
 
 Before editing a rule that changes what a reader does, write a question about
 the action and answer it from the original source. Include the responsible person,

@@ -1,29 +1,92 @@
-# doc-retidy
+# Doc Retidy
 
-Doc Retidy is a Codex skill for maintaining project documentation and finding
-redundant working copies. It reconciles conflicting instructions, moves completed
-work out of runbooks, and archives the original text of each document it edits.
-It can also remove a checkout once it verifies that nobody uses the path and
-that the contents can be recovered elsewhere.
+Doc Retidy is a Codex skill for keeping project documentation current. It
+reconciles conflicting guidance, moves completed work out of active runbooks,
+and saves the original text before editing a document. A project-wide cleanup
+also checks whether redundant working copies can be safely retired.
 
 ## Run Doc Retidy
 
-After installing or updating the skill, open a fresh Codex chat in the project
-you want to clean up. Send this as the entire message:
+Open a new Codex chat in the project after installing or updating the skill.
+For a project cleanup, send just the skill name:
 
 ```text
 $doc-retidy
 ```
 
-Doc Retidy first inspects the project's documentation and working copies. It
-then carries out cleanup it has verified is recoverable. If a folder contains
-work that exists only on another branch, it explains what each option would
-preserve or change and waits for your decision about that folder. If a new
-file appears before removal and the backup does not include it, Doc Retidy
-keeps the folder and asks what to do with the file.
+The skill inspects the project before asking questions. A bare invocation
+authorizes recoverable cleanup, including removal of verified, unused working
+copies. You can narrow the scope in the same message:
 
-For a read-only report, send `$doc-retidy audit only`. To clean up documentation
-and leave working copies alone, send `$doc-retidy tidy only the docs`.
+| What you want | What to send |
+| --- | --- |
+| Inspect the project and report findings in chat | `$doc-retidy audit only` |
+| Tidy documentation and leave working copies alone | `$doc-retidy tidy only the docs` |
+| Limit edits to particular documents | `$doc-retidy tidy README.md and HANDOFF.md` |
+| Restore earlier project instructions | `$doc-retidy undo the last two instruction changes` |
+
+A completed cleanup reports which documents changed, where to find their
+originals, and which decisions still need attention. For example, a runbook
+can move last week’s import attempts into history while keeping a pending
+verification on the active handoff.
+
+## Review project instructions
+
+Suppose `AGENTS.md` requires reading a release manual before every edit.
+During an audit or cleanup, Doc Retidy can flag that rule, explain what a
+narrower trigger would save, and identify which safeguards might be missed.
+You can keep the rule, compare both versions on disposable copies, or approve
+a specific change. A comparison leaves the live project alone. The skill asks
+before applying a change that alters when an agent reads a manual or runs a check.
+
+An approved instruction change and its necessary references form one batch,
+separate from unrelated housekeeping. The final reply identifies the batch
+and where to find its originals. Model selection, permissions, hooks and
+runtime configuration remain under their own management tools.
+
+## Review working copies
+
+Doc Retidy checks Git worktrees and uses project records to find related
+clones or temporary directories. Before retiring a copy it checks who uses
+the path, accounts for local material (including ignored files), and tests
+recovery from a surviving source. Running jobs and submitted tasks count as
+active use. Unsent prompt drafts and suggestions are ignored.
+
+An ordinary directory stays in place if another process could write to it or
+replace its path during removal. If a checkout holds work missing from the
+primary branch, Doc Retidy explains the choices, including keeping the branch
+after releasing the folder when recovery is verified. Integrating changes into
+the primary branch requires a separate decision. An unresolved copy can stay
+in place while the rest of the cleanup proceeds. See [Working copies](references/working-copies.md).
+
+## Recovery
+
+In the same project, ask for the outcome you want:
+
+```text
+$doc-retidy undo the last instruction change
+$doc-retidy undo the last two instruction changes
+```
+
+One step is one applied group of document edits. Doc Retidy locates the
+relevant receipts, previews the affected paths, and checks both batches
+before a two-step undo starts. You can also undo one step and later ask to
+go back one more. If the receipts could refer to different changes, the skill
+shows which files each choice would affect and asks you to choose.
+
+Undo restores replaced documents and can remove a document created by the
+selected batch. A conflicting later edit blocks automatic restoration. Older
+archives may lack the file identity needed to verify two edits to the same
+document. In either case, you can recover the originals into a separate folder
+for comparison. If an operation is interrupted, run the preview again to see
+what remains. See [Guarded undo and legacy recovery](references/preservation.md#guarded-undo-and-legacy-recovery).
+
+The writer supports local UTF-8 Markdown and plain text. Only replaced files
+need archived originals. Audits and unchanged runs create no backup, and undo
+reuses the existing archives. Keep those archives under the same access
+controls as the documents they contain. Document recovery covers project
+instructions and other edited text. Restoring a retired checkout uses the
+branch, directory or archive identified in its cleanup report.
 
 ## Install
 
@@ -49,7 +112,8 @@ checks the copied files and stops if the destination already exists.
 
 ## Update an existing installation
 
-If you follow the main branch, run `git pull --ff-only` from the source checkout. If you installed from a ZIP,
+If you follow the main branch, run `git pull --ff-only` from the source checkout.
+If you installed from a ZIP,
 extract the latest ZIP into a new directory and run the commands below from
 there. If your skills directory links directly to the source checkout, pulling
 the changes and starting a fresh Codex chat is enough.
@@ -77,86 +141,14 @@ Start a fresh Codex chat. The backup includes any local customizations. To roll
 back, move the new installation out of the skills directory and return the
 saved `doc-retidy` folder to its original location.
 
-## Try a read-only audit
-
-Open a fresh Codex chat in the project you want to review. Start with a runbook
-and the handoff people use alongside it.
-
-```text
-$doc-retidy Audit the runbook and handoff for conflicting instructions. Report your findings in chat.
-```
-
-An audit leaves the project files alone unless you ask for a saved report.
-When you want edits, name the documents and the outcome you need.
-
-```text
-$doc-retidy Tidy the project log. Keep open work and pending checks in the runbook. Archive completed investigations.
-```
-
-For a cleanup, the skill stages each proposed document and captures the originals
-before applying changes. The final chat reply summarizes the edits in your
-language. If a repeat cleanup finds nothing left to do, you get a one-line
-summary explaining why the files stayed unchanged.
-
-## Review working copies
-
-```text
-$doc-retidy Audit this project for redundant working copies. Tell me which folders are still in use.
-$doc-retidy Clean up the confirmed duplicates. Explain the options for any copy that contains unique work.
-```
-
-A project-wide audit lists Git worktrees and follows project records to related
-clones and temporary directories. During cleanup, Doc Retidy checks who uses
-each path and tests recovery from a surviving branch, directory or archive.
-An ordinary folder stays in place if another process can still write to it or
-replace its path during removal. A clean Git status alone can hide an ignored
-file or an unmerged commit.
-If a released checkout holds an unfinished feature, you can keep working in
-that folder, remove just the folder after verifying recovery from its branch,
-or ask Doc Retidy to test and merge the feature into the primary branch.
-
-Running jobs and submitted tasks protect their working directories. Unsent
-prompts and suggestions are ignored. If ownership or recovery is uncertain,
-the skill keeps that copy, explains the choice, and continues with the others.
-The report names the directory to use next. See [Working copies](references/working-copies.md).
-
-## Example cleanup report
-
-A cleanup of a sample runbook and handoff might end with this reply:
-
-> **Outcome.** Updated two working documents, `RUNBOOK.md` and `HANDOFF.md`.
->
-> **Size.** Together they went from 3,000 to 2,100 bytes, a reduction of
-> 900 bytes (30%). Both totals exclude the archive.
->
-> **What changed for the reader.** The handoff now points to the restart
-> procedure in `RUNBOOK.md#restart`. The guest sign-in check is still marked
-> pending. The timeline of earlier restart attempts moved to the archive.
->
-> **Checks and recovery.** The handoff link resolves, and a fresh reader found
-> the pending check. Both originals passed hash verification. The archive index
-> is at `docs/archive/runbook-cleanup/INDEX.md`. Use `archive.py restore-copy`
-> to recover the originals in a separate directory.
-
-## Recovery
-
-The writer handles local UTF-8 Markdown and plain text. It records the files in
-each batch and checks them for changes. A multi-file write can stop partway
-through. Preview the undo plan before restoring files, or restore copies to a
-new directory for comparison. Archives contain the original text and need the
-same access controls as the source documents.
-
-See the [batch and recovery reference](references/preservation.md) for the
-proposal format, command examples and interrupted writes.
-
 ## Test
 
 ```sh
 python3 -m unittest discover -s tests -v
 ```
 
-The tests use temporary project directories. For a hands-on check of the
-documentation a reader receives, follow the [sample runbook exercise](TESTING.md).
+The suite uses temporary directories. For a hands-on walkthrough, see
+[Testing Doc Retidy](TESTING.md).
 
 ## License
 

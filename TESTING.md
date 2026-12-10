@@ -65,3 +65,20 @@ ignored files. Make sure its commit is reachable from a branch you will keep.
 With no consumers using that path, cleanup should remove the worktree and
 leave the branch available. Check the surviving branch in a disposable checkout
 and repeat the cleanup. The second run should leave the project unchanged.
+
+## Check instruction review and undo
+
+In a disposable project, create a short release guide and an `AGENTS.md` rule
+that requires reading it before every edit. Ask for a read-only instruction
+audit. Check that the result explains when the rule adds work and what might
+be missed by narrowing it. The files should still match their starting versions.
+
+Approve one specific trigger change, then approve a second change to the same
+rule in a later run. Keep the original text and both reported batch names for
+comparison. Ask Doc Retidy to undo the last two instruction changes. Verify
+that the original bytes and permissions are restored. Repeat the request on
+the same named batches and check that no further files change.
+
+On a fresh copy, repeat both edits and then manually add a sentence to the
+rule. Request the same rollback. The preview should report the conflicting
+edit and leave the sentence in place.

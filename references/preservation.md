@@ -120,6 +120,30 @@ exit 1. No hash or membership result substitutes for the checks in
 
 ## Guarded undo and legacy recovery
 
+For “go back one step” or “undo the last two changes”, use the existing project
+archive index, receipts and recovery records. One step is one applied document
+batch. Match intent, paths, capture time and the current working state. If scope
+is ambiguous (for example, two independent cleanups or a mixed legacy batch),
+show which files each choice would change and ask. A rollback of instructions
+excludes unrelated batches, working trees and runtime configuration. Hold an
+interrupted or unclear sequence for inspection. For a clear request, preview
+the entire selection and then execute it. Report what was restored and verify
+the affected instruction or reader decision. Keep later edits on conflict.
+
+For two completed batches add `--previous OLDER_ARCHIVE` to both commands
+below, with the newer archive passed to `--archive`. This checks both batches
+before the first live write. If the most recent batch was already undone and
+the owner asks to go back one more step, pass the same pair. For shared files
+the writer checks that the newer batch replaced the exact file from the older
+batch. Older releases can lack that evidence. On refusal, offer a recovery
+copy for comparison and let the owner decide about a selective merge.
+
+Originals live only in the existing per-batch archive. An undo can add
+one small identity record per affected archive so a later
+undo recognizes the restored files. Reuse these records. Do not snapshot the
+settings tree, add backup siblings to active documents, or prune searchable
+history to meet a count.
+
 Preview first; it is read-only and checks the whole batch before any restoration:
 
 ```sh
